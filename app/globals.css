@@ -4,50 +4,12 @@
 
 /* ─── Brand tokens ─── */
 :root {
-  --brand:    #01473A;
-  --brand2:   #74C58F;
+  --brand:  #01473A;
+  --brand2: #74C58F;
 }
 
-/* ─── LIGHT theme values ─── */
+/* ─── DARK (default before JS runs) ─── */
 :root,
-[data-theme="light"] {
-  --bg:          #f2f2f7;
-  --bg-raised:   #ffffff;
-  --bg-card:     #ffffff;
-  --border:      rgba(0,0,0,0.09);
-  --text-hero:   #0a0a0a;
-  --text-body:   #1a1a1a;
-  --text-muted:  #8e8e93;
-  --disc-bg:     rgba(248,248,252,0.97);
-  --tick-major:  rgba(0,0,0,0.82);
-  --tick-medium: rgba(0,0,0,0.32);
-  --tick-minor:  rgba(0,0,0,0.12);
-  --crosshair:   rgba(0,0,0,0.12);
-  --overlay-bg:  rgba(242,242,247,0.96);
-  --card-shadow: 0 1px 3px rgba(0,0,0,0.08);
-}
-
-/* ─── DARK theme values ─── */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg:          #000000;
-    --bg-raised:   #1c1c1e;
-    --bg-card:     #1c1c1e;
-    --border:      rgba(255,255,255,0.09);
-    --text-hero:   #ffffff;
-    --text-body:   #e5e5ea;
-    --text-muted:  #636366;
-    --disc-bg:     rgba(8,8,8,0.97);
-    --tick-major:  rgba(255,255,255,0.85);
-    --tick-medium: rgba(255,255,255,0.30);
-    --tick-minor:  rgba(255,255,255,0.11);
-    --crosshair:   rgba(255,255,255,0.10);
-    --overlay-bg:  rgba(0,0,0,0.94);
-    --card-shadow: 0 1px 3px rgba(0,0,0,0.5);
-  }
-}
-
-/* ─── Manual overrides (from data-theme attribute) ─── */
 [data-theme="dark"] {
   --bg:          #000000;
   --bg-raised:   #1c1c1e;
@@ -62,24 +24,25 @@
   --tick-minor:  rgba(255,255,255,0.11);
   --crosshair:   rgba(255,255,255,0.10);
   --overlay-bg:  rgba(0,0,0,0.94);
-  --card-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  --card-shadow: 0 1px 6px rgba(0,0,0,0.5);
 }
 
+/* ─── LIGHT ─── */
 [data-theme="light"] {
   --bg:          #f2f2f7;
   --bg-raised:   #ffffff;
   --bg-card:     #ffffff;
-  --border:      rgba(0,0,0,0.09);
+  --border:      rgba(0,0,0,0.10);
   --text-hero:   #0a0a0a;
   --text-body:   #1a1a1a;
   --text-muted:  #8e8e93;
   --disc-bg:     rgba(248,248,252,0.97);
   --tick-major:  rgba(0,0,0,0.82);
-  --tick-medium: rgba(0,0,0,0.32);
-  --tick-minor:  rgba(0,0,0,0.12);
-  --crosshair:   rgba(0,0,0,0.12);
-  --overlay-bg:  rgba(242,242,247,0.96);
-  --card-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  --tick-medium: rgba(0,0,0,0.30);
+  --tick-minor:  rgba(0,0,0,0.10);
+  --crosshair:   rgba(0,0,0,0.10);
+  --overlay-bg:  rgba(242,242,247,0.95);
+  --card-shadow: 0 1px 6px rgba(0,0,0,0.08);
 }
 
 * {
@@ -92,13 +55,13 @@ html, body {
   overflow: hidden;
   overscroll-behavior: none;
   background: var(--bg);
-  transition: background 0.25s ease;
 }
 
 body {
   font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif;
   color: var(--text-body);
   background: var(--bg);
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .scroll-container {
@@ -111,7 +74,7 @@ body {
   user-select: none;
   -webkit-user-select: none;
   background: var(--bg);
-  transition: background 0.25s ease;
+  transition: background 0.2s ease;
 }
 
 .safe-top    { padding-top:    env(safe-area-inset-top, 0px); }

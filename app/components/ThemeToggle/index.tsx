@@ -8,12 +8,6 @@ interface Props {
   onChange: (m: ThemeMode) => void;
 }
 
-const OPTIONS: { value: ThemeMode; icon: string; label: string }[] = [
-  { value: 'light', icon: '☀️', label: 'Light' },
-  { value: 'auto',  icon: '⚙️', label: 'Auto'  },
-  { value: 'dark',  icon: '🌙', label: 'Dark'  },
-];
-
 export function ThemeToggle({ mode, onChange }: Props) {
   return (
     <div style={{
@@ -24,17 +18,21 @@ export function ThemeToggle({ mode, onChange }: Props) {
       borderRadius: 50,
       padding: 3,
       gap: 2,
+      flexShrink: 0,
     }}>
-      {OPTIONS.map(({ value, icon, label }) => (
+      {([
+        { value: 'light' as ThemeMode, icon: '☀️', label: 'Light' },
+        { value: 'dark'  as ThemeMode, icon: '🌙', label: 'Dark'  },
+      ]).map(({ value, icon, label }) => (
         <motion.button
           key={value}
-          whileTap={{ scale: 0.92 }}
+          whileTap={{ scale: 0.9 }}
           onClick={() => onChange(value)}
           title={label}
           style={{
             position: 'relative',
-            width: 30,
-            height: 30,
+            width: 32,
+            height: 32,
             borderRadius: 50,
             border: 'none',
             background: 'none',
@@ -42,7 +40,7 @@ export function ThemeToggle({ mode, onChange }: Props) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: 14,
+            fontSize: 15,
           }}
         >
           {mode === value && (
@@ -58,7 +56,7 @@ export function ThemeToggle({ mode, onChange }: Props) {
               transition={{ type: 'spring', stiffness: 500, damping: 35 }}
             />
           )}
-          <span style={{ position: 'relative', zIndex: 1, lineHeight: 1 }}>{icon}</span>
+          <span style={{ position: 'relative', zIndex: 1 }}>{icon}</span>
         </motion.button>
       ))}
     </div>
