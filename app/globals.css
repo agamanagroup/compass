@@ -2,17 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Brand tokens ── */
 :root {
-  --bg-primary: #0e0e10;
-  --bg-secondary: #121214;
-  --bg-card: #141416;
-  --bg-elevated: #1a1a1e;
-  --border: #242428;
-  --accent: #4a6f50;
-  --accent-light: #a0bea5;
-  --text-primary: #f5f2eb;
-  --text-secondary: #d4d0c8;
-  --text-muted: #6b7b6e;
+  --brand-primary:   #01473A;
+  --brand-secondary: #74C58F;
+
+  /* Light mode */
+  --bg:          #ffffff;
+  --bg-raised:   #f5f5f5;
+  --bg-card:     #efefef;
+  --border:      rgba(0,0,0,0.08);
+  --text-hero:   #0a0a0a;
+  --text-body:   #1a1a1a;
+  --text-muted:  #6b7b6e;
+  --ring-color:  rgba(0,0,0,0.85);
+  --tick-major:  rgba(0,0,0,0.8);
+  --tick-medium: rgba(0,0,0,0.35);
+  --tick-minor:  rgba(0,0,0,0.15);
+  --crosshair:   rgba(0,0,0,0.15);
+  --disc-bg:     rgba(240,240,240,0.95);
+  --card-bg:     rgba(255,255,255,0.7);
+  --overlay-bg:  rgba(255,255,255,0.92);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:          #000000;
+    --bg-raised:   #0e0e0e;
+    --bg-card:     #141414;
+    --border:      rgba(255,255,255,0.08);
+    --text-hero:   #ffffff;
+    --text-body:   #e8e8e8;
+    --text-muted:  #6b7b6e;
+    --ring-color:  rgba(255,255,255,0.9);
+    --tick-major:  rgba(255,255,255,0.85);
+    --tick-medium: rgba(255,255,255,0.3);
+    --tick-minor:  rgba(255,255,255,0.12);
+    --crosshair:   rgba(255,255,255,0.12);
+    --disc-bg:     rgba(10,10,10,0.95);
+    --card-bg:     rgba(20,20,20,0.7);
+    --overlay-bg:  rgba(0,0,0,0.92);
+  }
 }
 
 * {
@@ -24,37 +54,34 @@ html, body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
+  background: var(--bg);
 }
 
 body {
-  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+  color: var(--text-body);
+  background: var(--bg);
 }
 
-.font-mono {
-  font-family: 'DM Mono', 'Menlo', monospace;
-}
-
-/* Safe area insets for notched phones */
-.safe-top { padding-top: env(safe-area-inset-top, 0px); }
-.safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
-
-/* Smooth scrolling for the main scroll container */
 .scroll-container {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   height: 100%;
-  scroll-behavior: smooth;
 }
 
-/* Glassmorphism utility */
-.glass {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  background: rgba(18, 18, 20, 0.85);
-}
-
-/* Prevent text selection during compass interaction */
 .compass-root {
   user-select: none;
   -webkit-user-select: none;
+  background: var(--bg);
+}
+
+/* Safe area */
+.safe-top    { padding-top:    env(safe-area-inset-top, 0px); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* Smooth 60fps will-change hint */
+.compass-disc {
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }

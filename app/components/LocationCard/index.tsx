@@ -14,110 +14,173 @@ export function LocationCard({ location, onFetch, t }: LocationCardProps) {
   const { latitude, longitude, accuracy, timestamp, permissionState, error, mapsLink } = location;
 
   const isLoading = permissionState === 'loading';
-  const hasFix = latitude !== null && longitude !== null;
-  const isDenied = permissionState === 'denied';
+  const hasFix    = latitude !== null && longitude !== null;
+  const isDenied  = permissionState === 'denied';
 
   return (
-    <div className="px-5 pb-5">
-      <div className="rounded-2xl bg-[#141416] border border-[#242428] overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-[#1e1e22]">
-          <div className="flex items-center gap-2">
-            <div className={`w-1.5 h-1.5 rounded-full ${hasFix ? 'bg-[#4a6f50]' : isLoading ? 'bg-amber-500 animate-pulse' : 'bg-[#444]'}`} />
-            <span className="text-[10px] text-[#6b7b6e] uppercase tracking-[0.15em] font-medium">{t('location.title')}</span>
+    <div style={{
+      background: 'var(--bg-card)',
+      border: '1px solid var(--border)',
+      borderRadius: 16,
+      overflow: 'hidden',
+    }}>
+      {/* Header row */}
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        padding: '10px 14px',
+        borderBottom: '1px solid var(--border)',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{
+            width: 6, height: 6,
+            borderRadius: '50%',
+            background: hasFix ? '#74C58F' : isLoading ? '#f59e0b' : 'var(--tick-minor)',
+            boxShadow: hasFix ? '0 0 6px #74C58F88' : 'none',
+            transition: 'background 0.3s',
+          }} />
+          <span style={{
+            fontSize: 10,
+            color: 'var(--text-muted)',
+            textTransform: 'uppercase',
+            letterSpacing: '0.14em',
+            fontWeight: 500,
+          }}>
+            {t('location.title')}
+          </span>
+        </div>
+
+        <motion.button
+          whileTap={{ scale: 0.93 }}
+          onClick={onFetch}
+          disabled={isLoading}
+          style={{
+            fontSize: 10,
+            color: '#01473A',
+            textTransform: 'uppercase',
+            letterSpacing: '0.12em',
+            fontWeight: 600,
+            padding: '4px 8px',
+            borderRadius: 6,
+            background: 'transparent',
+            border: 'none',
+            cursor: 'pointer',
+            opacity: isLoading ? 0.4 : 1,
+          }}
+        >
+          {isLoading ? t('location.loading') : hasFix ? '↺ Refresh' : t('location.retry')}
+        </motion.button>
+      </div>
+
+      {/* Content */}
+      <div style={{ padding: '10px 14px' }}>
+        {isLoading && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {[70, 85, 55].map((w, i) => (
+              <div key={i} style={{
+                height: 12, width: `${w}%`,
+                borderRadius: 4,
+                background: 'var(--bg-raised)',
+                animation: 'pulse 1.5s ease-in-out infinite',
+              }} />
+            ))}
           </div>
-          <motion.button
-            whileTap={{ scale: 0.94 }}
-            onClick={onFetch}
-            disabled={isLoading}
-            className="text-[10px] text-[#4a6f50] uppercase tracking-widest font-medium py-1 px-2 rounded-lg active:bg-[#4a6f50]/10 transition-colors disabled:opacity-40"
-          >
-            {isLoading ? t('location.loading') : hasFix ? '↻' : t('location.retry')}
-          </motion.button>
-        </div>
+        )}
 
-        {/* Content */}
-        <div className="px-4 py-3">
-          {isLoading && (
-            <div className="space-y-2">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-4 bg-[#1e1e22] rounded animate-pulse" style={{ width: `${60 + i * 10}%` }} />
-              ))}
-            </div>
-          )}
+        {isDenied && !isLoading && (
+          <p style={{ fontSize: 12, color: '#f87171' }}>{t('errors.permissionDenied')}</p>
+        )}
 
-          {isDenied && (
-            <div className="py-2">
-              <p className="text-red-400/60 text-xs">{t('errors.permissionDenied')}</p>
-            </div>
-          )}
-
-          {error && !isDenied && !isLoading && (
-            <div className="flex items-center justify-between py-1">
-              <p className="text-[#6b7b6e] text-xs">{t('location.unavailable')}</p>
-              <motion.button
-                whileTap={{ scale: 0.94 }}
-                onClick={onFetch}
-                className="text-[#4a6f50] text-xs underline underline-offset-2"
-              >
-                {t('location.retry')}
-              </motion.button>
-            </div>
-          )}
-
-          {!isLoading && !error && !hasFix && (
-            <div className="flex items-center justify-between py-1">
-              <p className="text-[#6b7b6e] text-xs">{t('location.notCaptured')}</p>
-              <motion.button
-                whileTap={{ scale: 0.94 }}
-                onClick={onFetch}
-                className="text-[#4a6f50] text-xs underline underline-offset-2"
-              >
-                {t('location.retry')}
-              </motion.button>
-            </div>
-          )}
-
-          {hasFix && (
-            <div className="space-y-2">
-              <Row label={t('location.latitude')} value={formatCoordinate(latitude!, true)} />
-              <Row label={t('location.longitude')} value={formatCoordinate(longitude!, false)} />
-              {accuracy !== null && (
-                <Row label={t('location.accuracy')} value={`±${Math.round(accuracy)} ${t('location.meters')}`} accent />
-              )}
-              {timestamp !== null && (
-                <Row label={t('location.timestamp')} value={formatTimestamp(timestamp)} />
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Maps link */}
-        {mapsLink && (
-          <div className="border-t border-[#1e1e22] px-4 py-3">
-            <motion.a
-              href={mapsLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              whileTap={{ scale: 0.97 }}
-              className="flex items-center gap-2 text-[#4a6f50] text-xs font-medium"
+        {!isLoading && !isDenied && error && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('location.unavailable')}</p>
+            <motion.button
+              whileTap={{ scale: 0.93 }}
+              onClick={onFetch}
+              style={{ fontSize: 12, color: '#01473A', fontWeight: 500, background: 'none', border: 'none', cursor: 'pointer' }}
             >
-              <span className="text-base">📍</span>
-              <span>{t('location.openMaps')}</span>
-              <span className="ml-auto text-[#3a4a3d]">↗</span>
-            </motion.a>
+              {t('location.retry')}
+            </motion.button>
+          </div>
+        )}
+
+        {!isLoading && !error && !hasFix && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('location.notCaptured')}</p>
+            <motion.button
+              whileTap={{ scale: 0.93 }}
+              onClick={onFetch}
+              style={{ fontSize: 12, color: '#01473A', fontWeight: 500, background: 'none', border: 'none', cursor: 'pointer' }}
+            >
+              {t('location.retry')}
+            </motion.button>
+          </div>
+        )}
+
+        {hasFix && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <GpsRow label={t('location.latitude')}  value={formatCoordinate(latitude!, true)} />
+            <GpsRow label={t('location.longitude')} value={formatCoordinate(longitude!, false)} />
+            {accuracy !== null && (
+              <GpsRow label={t('location.accuracy')} value={`±${Math.round(accuracy)} ${t('location.meters')}`} accent />
+            )}
+            {timestamp !== null && (
+              <GpsRow label={t('location.timestamp')} value={formatTimestamp(timestamp)} />
+            )}
           </div>
         )}
       </div>
+
+      {/* Maps link */}
+      {mapsLink && (
+        <div style={{ borderTop: '1px solid var(--border)', padding: '8px 14px' }}>
+          <motion.a
+            href={mapsLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            whileTap={{ scale: 0.97 }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              color: '#01473A',
+              fontSize: 12,
+              fontWeight: 500,
+              textDecoration: 'none',
+            }}
+          >
+            <span>📍</span>
+            <span>{t('location.openMaps')}</span>
+            <span style={{ marginLeft: 'auto', opacity: 0.5, fontSize: 12 }}>↗</span>
+          </motion.a>
+        </div>
+      )}
     </div>
   );
 }
 
-function Row({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
+function GpsRow({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-4">
-      <span className="text-[10px] text-[#5a6a5e] uppercase tracking-widest flex-shrink-0">{label}</span>
-      <span className={`text-xs font-mono text-right ${accent ? 'text-[#a0bea5]' : 'text-[#b0b0a0]'}`}>{value}</span>
+    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+      <span style={{
+        fontSize: 9,
+        color: 'var(--text-muted)',
+        textTransform: 'uppercase',
+        letterSpacing: '0.12em',
+        flexShrink: 0,
+        fontWeight: 500,
+      }}>
+        {label}
+      </span>
+      <span style={{
+        fontSize: 11,
+        fontFamily: 'SF Mono, ui-monospace, Menlo, monospace',
+        color: accent ? '#74C58F' : 'var(--text-body)',
+        textAlign: 'right',
+      }}>
+        {value}
+      </span>
     </div>
   );
 }

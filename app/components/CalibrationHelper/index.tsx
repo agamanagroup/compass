@@ -2,31 +2,38 @@
 
 import { motion, AnimatePresence } from 'framer-motion';
 
-interface CalibrationHelperProps {
-  visible: boolean;
-  message: string;
-}
+interface Props { visible: boolean; message: string; }
 
-export function CalibrationHelper({ visible, message }: CalibrationHelperProps) {
+export function CalibrationHelper({ visible, message }: Props) {
   return (
     <AnimatePresence>
       {visible && (
         <motion.div
-          initial={{ opacity: 0, y: -8, height: 0 }}
-          animate={{ opacity: 1, y: 0, height: 'auto' }}
-          exit={{ opacity: 0, y: -8, height: 0 }}
-          transition={{ duration: 0.3 }}
-          className="overflow-hidden mx-5 mb-2"
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          exit={{ opacity: 0, height: 0 }}
+          transition={{ duration: 0.25 }}
+          style={{ overflow: 'hidden', marginBottom: 8 }}
         >
-          <div className="flex items-center gap-3 rounded-xl bg-amber-500/8 border border-amber-500/15 px-4 py-3">
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            background: 'rgba(245, 158, 11, 0.08)',
+            border: '1px solid rgba(245, 158, 11, 0.2)',
+            borderRadius: 12,
+            padding: '10px 12px',
+          }}>
             <motion.span
-              animate={{ rotate: [0, 30, -30, 15, -15, 0] }}
-              transition={{ repeat: Infinity, duration: 2.5, ease: 'easeInOut' }}
-              className="text-lg flex-shrink-0"
+              animate={{ rotate: [0, 180, 360, 540, 720] }}
+              transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }}
+              style={{ fontSize: 18, flexShrink: 0 }}
             >
               ∞
             </motion.span>
-            <p className="text-[11px] text-amber-400/80 leading-snug">{message}</p>
+            <p style={{ fontSize: 11, color: 'rgba(245,158,11,0.85)', lineHeight: 1.4 }}>
+              {message}
+            </p>
           </div>
         </motion.div>
       )}

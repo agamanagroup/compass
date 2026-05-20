@@ -11,143 +11,311 @@ interface CompassProps {
   t: (key: string) => string;
 }
 
-export function Compass({ heading, permissionState, isAvailable, onRequestPermission, t }: CompassProps) {
-  const springHeading = useSpring(0, { stiffness: 80, damping: 20, mass: 0.5 });
-  const rotation = useTransform(springHeading, (v) => `rotate(${-v}deg)`);
+const SIZE = 300;
+const CX   = SIZE / 2;
+const CY   = SIZE / 2;
 
-  useEffect(() => {
-    if (heading !== null) {
-      springHeading.set(heading);
-    }
-  }, [heading, springHeading]);
+/** All 72 tick marks (every 5°) rendered on the rotating disc */
+function CompassTicks() {
+  const ticks: React.ReactNode[] = [];
 
-  if (!isAvailable) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-4 h-72">
-        <div className="w-20 h-20 rounded-full border border-[#4a6f50]/30 flex items-center justify-center">
-          <span className="text-3xl opacity-30">🧭</span>
-        </div>
-        <p className="text-[#6b7b6e] text-sm text-center px-6">{t('compassSection.notAvailable')}</p>
-      </div>
+  for (let i = 0; i < 72; i++) {
+    const deg   = i * 5;
+    const isMaj = deg % 90 === 0;          // N/E/S/W positions
+    const isMed = deg % 30 === 0 && !isMaj; // 30° labels
+    const isLow = deg % 10 === 0 && !isMaj && !isMed;
+
+    const outerR = CX - 4;
+    const len    = isMaj ? 18 : isMed ? 13 : isLow ? 8 : 5;
+    const innerR = outerR - len;
+    const rad    = (deg - 90) * (Math.PI / 180);
+    const x1     = CX + outerR * Math.cos(rad);
+    const y1     = CY + outerR * Math.sin(rad);
+    const x2     = CX + innerR * Math.cos(rad);
+    const y2     = CY + innerR * Math.sin(rad);
+    const strokeW = isMaj ? 1.8 : isMed ? 1.2 : 0.8;
+
+    ticks.push(
+      <line
+        key={deg}
+        x1={x1} y1={y1} x2={x2} y2={y2}
+        strokeWidth={strokeW}
+        stroke={isMaj ? 'var(--tick-major)' : isMed ? 'var(--tick-medium)' : 'var(--tick-minor)'}
+      />
     );
   }
+  return <>{ticks}</>;
+}
 
-  if (permissionState === 'prompt') {
-    return (
-      <div className="flex flex-col items-center justify-center gap-6 h-72">
-        <motion.div
-          animate={{ scale: [1, 1.05, 1], opacity: [0.6, 1, 0.6] }}
-          transition={{ repeat: Infinity, duration: 2.5, ease: 'easeInOut' }}
-          className="w-20 h-20 rounded-full border border-[#4a6f50]/40 flex items-center justify-center"
-        >
-          <span className="text-3xl">🧭</span>
-        </motion.div>
-        <motion.button
-          whileTap={{ scale: 0.96 }}
-          onClick={onRequestPermission}
-          className="px-8 py-4 rounded-2xl bg-[#4a6f50] text-[#f5f2eb] font-semibold text-base tracking-wide shadow-lg shadow-[#4a6f50]/20 active:shadow-none transition-shadow"
-        >
-          {t('compassSection.enableButton')}
-        </motion.button>
-      </div>
+/** Degree labels at every 30° on the rotating disc */
+function CompassLabels() {
+  const labels: React.ReactNode[] = [];
+  const LABEL_R = CX - 30;
+
+  for (let deg = 0; deg < 360; deg += 30) {
+    const isCardinal = deg % 90 === 0;
+    if (isCardinal) continue; // Cardinals rendered separately below
+
+    const rad  = (deg - 90) * (Math.PI / 180);
+    const x    = CX + LABEL_R * Math.cos(rad);
+    const y    = CY + LABEL_R * Math.sin(rad);
+    const size = 10;
+
+    labels.push(
+      <text
+        key={deg}
+        x={x} y={y}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize={size}
+        fontWeight="400"
+        fontFamily="-apple-system, Helvetica Neue, sans-serif"
+        fill="var(--tick-medium)"
+        style={{ userSelect: 'none' }}
+      >
+        {deg}
+      </text>
     );
   }
+  return <>{labels}</>;
+}
 
-  if (permissionState === 'denied') {
-    return (
-      <div className="flex flex-col items-center justify-center gap-4 h-72">
-        <div className="w-20 h-20 rounded-full border border-red-500/20 flex items-center justify-center">
-          <span className="text-3xl opacity-50">🚫</span>
-        </div>
-        <p className="text-red-400/70 text-sm text-center px-6">{t('errors.permissionDenied')}</p>
-      </div>
-    );
-  }
-
-  if (heading === null) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-4 h-72">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ repeat: Infinity, duration: 2, ease: 'linear' }}
-          className="w-16 h-16 rounded-full border-2 border-[#4a6f50]/30 border-t-[#4a6f50]"
-        />
-        <p className="text-[#6b7b6e] text-sm">{t('compassSection.loading')}</p>
-      </div>
-    );
-  }
+/** Cardinal letters N / E / S / W on the rotating disc */
+function Cardinals() {
+  const CARD_R = CX - 30;
+  const cards = [
+    { label: 'N', deg: 0,   color: '#E8444A' },
+    { label: 'E', deg: 90,  color: 'var(--tick-major)' },
+    { label: 'S', deg: 180, color: 'var(--tick-major)' },
+    { label: 'W', deg: 270, color: 'var(--tick-major)' },
+  ];
 
   return (
-    <div className="relative flex items-center justify-center select-none">
-      {/* Outer ring */}
-      <div className="absolute w-[280px] h-[280px] rounded-full border border-[#2a2a2e]" />
-      <div className="absolute w-[260px] h-[260px] rounded-full border border-[#3a3a3f]/60" />
-
-      {/* Cardinal labels (fixed) */}
-      <div className="absolute w-[280px] h-[280px]">
-        {[
-          { label: 'N', x: '50%', y: '4%', color: '#e05555', align: 'center' },
-          { label: 'S', x: '50%', y: '89%', color: '#a0bea5', align: 'center' },
-          { label: 'E', x: '90%', y: '48%', color: '#a0bea5', align: 'center' },
-          { label: 'W', x: '6%', y: '48%', color: '#a0bea5', align: 'center' },
-        ].map(({ label, x, y, color }) => (
-          <div
+    <>
+      {cards.map(({ label, deg, color }) => {
+        const rad = (deg - 90) * (Math.PI / 180);
+        const x   = CX + CARD_R * Math.cos(rad);
+        const y   = CY + CARD_R * Math.sin(rad);
+        return (
+          <text
             key={label}
-            className="absolute transform -translate-x-1/2 -translate-y-1/2 text-xs font-bold tracking-widest"
-            style={{ left: x, top: y, color }}
+            x={x} y={y}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontSize={16}
+            fontWeight="600"
+            fontFamily="-apple-system, Helvetica Neue, sans-serif"
+            fill={color}
+            style={{ userSelect: 'none' }}
           >
             {label}
-          </div>
-        ))}
+          </text>
+        );
+      })}
+    </>
+  );
+}
+
+export function Compass({
+  heading,
+  permissionState,
+  isAvailable,
+  onRequestPermission,
+  t,
+}: CompassProps) {
+  const spring  = useSpring(0, { stiffness: 90, damping: 22, mass: 0.4 });
+  const rotate  = useTransform(spring, v => `rotate(${-v}deg)`);
+
+  useEffect(() => {
+    if (heading !== null) spring.set(heading);
+  }, [heading, spring]);
+
+  /* ── Sensor unavailable ── */
+  if (!isAvailable) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-4 h-[300px]">
+        <span className="text-5xl opacity-20">🧭</span>
+        <p className="text-[var(--text-muted)] text-sm text-center px-8">
+          {t('compassSection.notAvailable')}
+        </p>
       </div>
+    );
+  }
 
-      {/* Rotating compass disc */}
-      <motion.div
-        style={{ transform: rotation as unknown as string }}
-        className="w-[220px] h-[220px] relative"
+  /* ── Permission denied ── */
+  if (permissionState === 'denied') {
+    return (
+      <div className="flex flex-col items-center justify-center gap-4 h-[300px]">
+        <span className="text-5xl opacity-20">🚫</span>
+        <p className="text-red-400/70 text-sm text-center px-8">
+          {t('errors.permissionDenied')}
+        </p>
+      </div>
+    );
+  }
+
+  /* ── Loading (before first reading) ── */
+  const showSkeleton = heading === null && permissionState === 'granted';
+
+  return (
+    <div className="relative flex items-center justify-center" style={{ width: SIZE, height: SIZE }}>
+
+      {/* ── Outer bezel ring ── */}
+      <svg
+        width={SIZE} height={SIZE}
+        className="absolute inset-0"
+        overflow="visible"
       >
-        {/* Compass face */}
-        <div className="absolute inset-0 rounded-full bg-[#121214] shadow-[inset_0_0_30px_rgba(0,0,0,0.8)] border border-[#2a2a2e]" />
+        {/* Outer circle border */}
+        <circle cx={CX} cy={CY} r={CX - 2}
+          fill="none"
+          stroke="var(--border)"
+          strokeWidth={1}
+        />
+      </svg>
 
-        {/* Tick marks */}
-        {Array.from({ length: 72 }).map((_, i) => {
-          const angle = i * 5;
-          const isMajor = angle % 45 === 0;
-          const isMedium = angle % 15 === 0 && !isMajor;
-          return (
-            <div
-              key={i}
-              className="absolute w-full h-full top-0 left-0"
-              style={{ transform: `rotate(${angle}deg)` }}
-            >
-              <div
-                className={`absolute top-2 left-1/2 -translate-x-1/2 rounded-full ${
-                  isMajor
-                    ? 'w-0.5 h-4 bg-[#4a6f50]'
-                    : isMedium
-                    ? 'w-px h-3 bg-[#3a4a3d]'
-                    : 'w-px h-1.5 bg-[#2a3230]'
-                }`}
-              />
-            </div>
-          );
-        })}
+      {/* ── Rotating disc ── */}
+      <motion.div
+        className="compass-disc absolute inset-0"
+        style={{ transform: rotate as unknown as string }}
+      >
+        <svg width={SIZE} height={SIZE} overflow="visible">
+          {/* Disc background */}
+          <circle cx={CX} cy={CY} r={CX - 2} fill="var(--disc-bg)" />
 
-        {/* North indicator (red) */}
-        <div className="absolute top-6 left-1/2 -translate-x-1/2">
-          <div className="w-0 h-0 border-l-[5px] border-r-[5px] border-b-[20px] border-l-transparent border-r-transparent border-b-[#e05555]" />
-        </div>
-        {/* South indicator */}
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2">
-          <div className="w-0 h-0 border-l-[5px] border-r-[5px] border-t-[20px] border-l-transparent border-r-transparent border-t-[#4a6f50]/80" />
-        </div>
+          {/* Tick marks */}
+          <CompassTicks />
+
+          {/* Degree labels */}
+          <CompassLabels />
+
+          {/* Cardinal letters */}
+          <Cardinals />
+        </svg>
       </motion.div>
 
-      {/* Center dot */}
-      <div className="absolute w-3 h-3 rounded-full bg-[#4a6f50] shadow-[0_0_8px_rgba(74,111,80,0.6)]" />
+      {/* ── Fixed crosshair (does not rotate) ── */}
+      <svg width={SIZE} height={SIZE} className="absolute inset-0 pointer-events-none">
+        {/* Horizontal line */}
+        <line
+          x1={CX - 90} y1={CY} x2={CX + 90} y2={CY}
+          stroke="var(--crosshair)" strokeWidth={1}
+        />
+        {/* Vertical line */}
+        <line
+          x1={CX} y1={CY - 90} x2={CX} y2={CY + 90}
+          stroke="var(--crosshair)" strokeWidth={1}
+        />
+        {/* Center dot */}
+        <circle cx={CX} cy={CY} r={4}
+          fill="var(--text-muted)" fillOpacity={0.4}
+        />
+        <circle cx={CX} cy={CY} r={2}
+          fill="var(--bg)"
+        />
+      </svg>
 
-      {/* Fixed north pointer line */}
-      <div className="absolute top-0 left-1/2 w-px h-[30px] bg-gradient-to-b from-[#e05555]/50 to-transparent -translate-x-1/2" />
+      {/* ── Fixed top indicator ── */}
+      <div
+        className="absolute pointer-events-none"
+        style={{ top: 0, left: '50%', transform: 'translateX(-50%)' }}
+      >
+        <div style={{
+          width: 2,
+          height: 22,
+          background: 'var(--text-hero)',
+          borderRadius: 1,
+        }} />
+      </div>
+
+      {/* ── Fixed right-side red North triangle ── */}
+      <div
+        className="absolute pointer-events-none flex items-center gap-1"
+        style={{ right: -2, top: '50%', transform: 'translateY(-50%)' }}
+      >
+        <div style={{
+          width: 0, height: 0,
+          borderTop:    '7px solid transparent',
+          borderBottom: '7px solid transparent',
+          borderRight:  '13px solid #E8444A',
+        }} />
+        <span style={{
+          fontSize: 11,
+          fontWeight: 500,
+          color: '#E8444A',
+          fontFamily: '-apple-system, sans-serif',
+          lineHeight: 1,
+          minWidth: 16,
+        }}>0</span>
+      </div>
+
+      {/* ── Skeleton pulse while acquiring ── */}
+      {showSkeleton && (
+        <div className="absolute inset-0 rounded-full flex items-center justify-center">
+          <motion.div
+            animate={{ opacity: [0.3, 0.7, 0.3] }}
+            transition={{ repeat: Infinity, duration: 1.6, ease: 'easeInOut' }}
+            className="text-[var(--text-muted)] text-xs tracking-widest uppercase"
+          >
+            {t('compassSection.loading')}
+          </motion.div>
+        </div>
+      )}
     </div>
+  );
+}
+
+/** Full-screen iOS tap overlay — required by Safari security model */
+export function IOSTapOverlay({
+  onTap,
+  t,
+}: {
+  onTap: () => void;
+  t: (key: string) => string;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      onClick={onTap}
+      className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-6 cursor-pointer"
+      style={{ background: 'var(--overlay-bg)', backdropFilter: 'blur(12px)' }}
+    >
+      {/* Animated compass icon */}
+      <motion.div
+        animate={{ rotate: [0, 15, -10, 8, -5, 0] }}
+        transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }}
+        style={{ fontSize: 64 }}
+      >
+        🧭
+      </motion.div>
+
+      <div className="text-center px-10">
+        <p style={{ color: 'var(--text-hero)', fontWeight: 700, fontSize: 20, marginBottom: 8 }}>
+          {t('appName')}
+        </p>
+        <p style={{ color: 'var(--text-muted)', fontSize: 14, lineHeight: 1.5 }}>
+          {t('compassSection.tapToStart')}
+        </p>
+      </div>
+
+      <motion.div
+        animate={{ scale: [1, 1.04, 1], opacity: [0.8, 1, 0.8] }}
+        transition={{ repeat: Infinity, duration: 1.8 }}
+        style={{
+          background: '#01473A',
+          color: '#fff',
+          borderRadius: 50,
+          padding: '14px 36px',
+          fontWeight: 600,
+          fontSize: 16,
+          letterSpacing: '0.02em',
+        }}
+      >
+        {t('compassSection.tapAnywhere')}
+      </motion.div>
+    </motion.div>
   );
 }

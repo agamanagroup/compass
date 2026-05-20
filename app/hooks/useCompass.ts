@@ -20,41 +20,45 @@ export function useCompass() {
     error: null,
   });
 
-  const listenersRef = useRef<boolean>(false);
-  const calibrationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const listenersRef    = useRef(false);
+  const calibTimerRef   = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const gotReadingRef   = useRef(false);
 
   const handleOrientation = useCallback((event: DeviceOrientationEvent) => {
     let raw: number | null = null;
+    const iosEv = event as DeviceOrientationEvent & {
+      webkitCompassHeading?: number;
+      webkitCompassAccuracy?: number;
+    };
 
-    // Try webkitCompassHeading first (iOS)
-    const iosEvent = event as DeviceOrientationEvent & { webkitCompassHeading?: number; webkitCompassAccuracy?: number };
-    if (typeof iosEvent.webkitCompassHeading === 'number') {
-      raw = iosEvent.webkitCompassHeading;
+    if (typeof iosEv.webkitCompassHeading === 'number') {
+      raw = iosEv.webkitCompassHeading;
     } else if (event.alpha !== null) {
-      // Android: convert alpha to compass heading
       raw = 360 - event.alpha;
     }
 
     if (raw === null) {
-      setState((prev) => ({ ...prev, isAvailable: false }));
+      if (!gotReadingRef.current) {
+        setState(p => ({ ...p, isAvailable: false, error: 'SENSOR_UNAVAILABLE' }));
+      }
       return;
     }
 
-    const smoothed = smoothHeading(raw);
-    const unstable = isHeadingUnstable(raw);
+    gotReadingRef.current = true;
+    const smoothed  = smoothHeading(raw);
+    const unstable  = isHeadingUnstable(raw);
 
-    // Show calibration for 5s when unstable
     if (unstable) {
-      if (calibrationTimerRef.current) clearTimeout(calibrationTimerRef.current);
-      calibrationTimerRef.current = setTimeout(() => {
-        setState((prev) => ({ ...prev, isCalibrating: false }));
+      if (calibTimerRef.current) clearTimeout(calibTimerRef.current);
+      calibTimerRef.current = setTimeout(() => {
+        setState(p => ({ ...p, isCalibrating: false }));
       }, 5000);
     }
 
-    setState((prev) => ({
-      ...prev,
+    setState(p => ({
+      ...p,
       heading: smoothed,
-      accuracy: typeof iosEvent.webkitCompassAccuracy === 'number' ? iosEvent.webkitCompassAccuracy : null,
+      accuracy: typeof iosEv.webkitCompassAccuracy === 'number' ? iosEv.webkitCompassAccuracy : null,
       isAvailable: true,
       permissionState: 'granted',
       isCalibrating: unstable,
@@ -65,53 +69,55 @@ export function useCompass() {
   const startListening = useCallback(() => {
     if (listenersRef.current) return;
     if (typeof DeviceOrientationEvent === 'undefined') {
-      setState((prev) => ({ ...prev, isAvailable: false, error: 'SENSOR_UNAVAILABLE' }));
+      setState(p => ({ ...p, isAvailable: false, error: 'SENSOR_UNAVAILABLE' }));
       return;
     }
     window.addEventListener('deviceorientationabsolute', handleOrientation as EventListener, true);
-    window.addEventListener('deviceorientation', handleOrientation as EventListener, true);
+    window.addEventListener('deviceorientation',         handleOrientation as EventListener, true);
     listenersRef.current = true;
   }, [handleOrientation]);
 
   const stopListening = useCallback(() => {
     window.removeEventListener('deviceorientationabsolute', handleOrientation as EventListener, true);
-    window.removeEventListener('deviceorientation', handleOrientation as EventListener, true);
+    window.removeEventListener('deviceorientation',         handleOrientation as EventListener, true);
     listenersRef.current = false;
     resetSmoothing();
   }, [handleOrientation]);
 
+  /** Called once from an iOS tap overlay (user gesture required) */
   const requestPermission = useCallback(async () => {
-    setState((prev) => ({ ...prev, error: null }));
-
+    setState(p => ({ ...p, error: null }));
     if (requiresOrientationPermission()) {
       const granted = await requestOrientationPermission();
       if (granted) {
-        setState((prev) => ({ ...prev, permissionState: 'granted' }));
+        setState(p => ({ ...p, permissionState: 'granted' }));
         startListening();
       } else {
-        setState((prev) => ({
-          ...prev,
+        setState(p => ({
+          ...p,
           permissionState: 'denied',
           error: 'PERMISSION_DENIED',
           isAvailable: false,
         }));
       }
     } else {
-      setState((prev) => ({ ...prev, permissionState: 'granted' }));
+      setState(p => ({ ...p, permissionState: 'granted' }));
       startListening();
     }
   }, [startListening]);
 
   useEffect(() => {
     if (!requiresOrientationPermission()) {
-      setState((prev) => ({ ...prev, permissionState: 'granted' }));
+      // Android / non-iOS: start immediately, no gesture needed
+      setState(p => ({ ...p, permissionState: 'granted' }));
       startListening();
     } else {
-      setState((prev) => ({ ...prev, permissionState: 'prompt' }));
+      // iOS: need user tap → show overlay
+      setState(p => ({ ...p, permissionState: 'prompt' }));
     }
     return () => {
       stopListening();
-      if (calibrationTimerRef.current) clearTimeout(calibrationTimerRef.current);
+      if (calibTimerRef.current) clearTimeout(calibTimerRef.current);
     };
   }, [startListening, stopListening]);
 

@@ -10,24 +10,48 @@ interface LanguageSwitcherProps {
 
 export function LanguageSwitcher({ current, onChange }: LanguageSwitcherProps) {
   return (
-    <div className="flex items-center gap-1 bg-[#1a1a1e] rounded-xl p-1 border border-[#242428]">
+    <div style={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 2,
+      background: 'var(--bg-card)',
+      borderRadius: 10,
+      padding: 3,
+      border: '1px solid var(--border)',
+    }}>
       {(['en', 'kn'] as Language[]).map((lang) => (
         <motion.button
           key={lang}
-          whileTap={{ scale: 0.95 }}
+          whileTap={{ scale: 0.94 }}
           onClick={() => onChange(lang)}
-          className={`relative px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-200 ${
-            current === lang ? 'text-[#f5f2eb]' : 'text-[#6b7b6e]'
-          }`}
+          style={{
+            position: 'relative',
+            padding: '5px 10px',
+            borderRadius: 7,
+            fontSize: 12,
+            fontWeight: current === lang ? 600 : 400,
+            color: current === lang ? 'var(--text-hero)' : 'var(--text-muted)',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            transition: 'color 0.2s',
+            zIndex: 1,
+          }}
         >
           {current === lang && (
             <motion.div
-              layoutId="lang-bg"
-              className="absolute inset-0 bg-[#2a2a30] rounded-lg"
+              layoutId="lang-pill"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                borderRadius: 7,
+                background: 'var(--bg-raised)',
+                zIndex: -1,
+              }}
               transition={{ type: 'spring', stiffness: 400, damping: 30 }}
             />
           )}
-          <span className="relative z-10">{lang === 'en' ? 'EN' : 'ಕನ್ನಡ'}</span>
+          {lang === 'en' ? 'EN' : 'ಕನ್ನಡ'}
         </motion.button>
       ))}
     </div>

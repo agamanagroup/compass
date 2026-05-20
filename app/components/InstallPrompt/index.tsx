@@ -3,12 +3,9 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-interface InstallPromptProps {
-  onInstall: () => void;
-  t: (key: string) => string;
-}
+interface Props { onInstall: () => void; t: (key: string) => string; }
 
-export function InstallPrompt({ onInstall, t }: InstallPromptProps) {
+export function InstallPrompt({ onInstall, t }: Props) {
   const [dismissed, setDismissed] = useState(false);
 
   return (
@@ -19,31 +16,48 @@ export function InstallPrompt({ onInstall, t }: InstallPromptProps) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 20 }}
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          className="fixed bottom-6 left-4 right-4 z-50"
+          style={{
+            position: 'fixed', bottom: 24, left: 12, right: 12, zIndex: 50,
+          }}
         >
-          <div className="bg-[#1a1a1e] border border-[#2a2a30] rounded-2xl p-4 shadow-2xl shadow-black/60">
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#4a6f50] flex items-center justify-center flex-shrink-0 text-xl">
-                🧭
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-[#f5f2eb] text-sm font-semibold mb-0.5">{t('install.prompt')}</p>
-                <p className="text-[#6b7b6e] text-xs leading-snug">{t('install.description')}</p>
+          <div style={{
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border)',
+            borderRadius: 18,
+            padding: 14,
+            boxShadow: '0 12px 40px rgba(0,0,0,0.3)',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 12 }}>
+              <div style={{
+                width: 42, height: 42, borderRadius: 12,
+                background: '#01473A',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 22, flexShrink: 0,
+              }}>🧭</div>
+              <div>
+                <p style={{ color: 'var(--text-hero)', fontWeight: 600, fontSize: 14, marginBottom: 3 }}>
+                  {t('install.prompt')}
+                </p>
+                <p style={{ color: 'var(--text-muted)', fontSize: 12, lineHeight: 1.4 }}>
+                  {t('install.description')}
+                </p>
               </div>
             </div>
-            <div className="flex gap-2 mt-3">
-              <motion.button
-                whileTap={{ scale: 0.96 }}
-                onClick={onInstall}
-                className="flex-1 py-2.5 rounded-xl bg-[#4a6f50] text-[#f5f2eb] text-sm font-medium"
-              >
+            <div style={{ display: 'flex', gap: 8 }}>
+              <motion.button whileTap={{ scale: 0.96 }} onClick={onInstall}
+                style={{
+                  flex: 1, padding: '11px 0', borderRadius: 12,
+                  background: '#01473A', color: '#fff',
+                  fontWeight: 600, fontSize: 14, border: 'none', cursor: 'pointer',
+                }}>
                 {t('install.install')}
               </motion.button>
-              <motion.button
-                whileTap={{ scale: 0.96 }}
-                onClick={() => setDismissed(true)}
-                className="flex-1 py-2.5 rounded-xl bg-[#242428] text-[#6b7b6e] text-sm"
-              >
+              <motion.button whileTap={{ scale: 0.96 }} onClick={() => setDismissed(true)}
+                style={{
+                  flex: 1, padding: '11px 0', borderRadius: 12,
+                  background: 'var(--bg-raised)', color: 'var(--text-muted)',
+                  fontSize: 14, border: 'none', cursor: 'pointer',
+                }}>
                 {t('install.later')}
               </motion.button>
             </div>

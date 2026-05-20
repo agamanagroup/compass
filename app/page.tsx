@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useCompass } from './hooks/useCompass';
 import { useGeolocation } from './hooks/useGeolocation';
 import { useI18n } from './hooks/useI18n';
 import { useInstallPrompt } from './hooks/useInstallPrompt';
-import { Compass } from './components/Compass';
+import { Compass, IOSTapOverlay } from './components/Compass';
 import { DirectionCard } from './components/DirectionCard';
 import { LocationCard } from './components/LocationCard';
 import { CalibrationHelper } from './components/CalibrationHelper';
@@ -17,59 +17,118 @@ import { getDirectionFromHeading } from './lib/compass';
 import { ReportData } from './types';
 
 export default function Home() {
-  const compass = useCompass();
+  const compass  = useCompass();
   const location = useGeolocation();
   const { lang, t, switchLanguage } = useI18n();
   const { isInstallable, promptInstall } = useInstallPrompt();
 
-  // Auto-fetch GPS on mount
-  useEffect(() => {
-    location.fetchLocation();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  /* Auto-fetch GPS on mount */
+  useEffect(() => { location.fetchLocation(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const reportData: ReportData | null = compass.heading !== null
     ? {
-        heading: compass.heading,
+        heading:   compass.heading,
         direction: t(`directions.${getDirectionFromHeading(compass.heading).key}`),
-        latitude: location.latitude,
+        latitude:  location.latitude,
         longitude: location.longitude,
-        accuracy: location.accuracy,
+        accuracy:  location.accuracy,
         timestamp: location.timestamp ?? Date.now(),
-        mapsLink: location.mapsLink,
+        mapsLink:  location.mapsLink,
       }
     : null;
 
+  const showIOSOverlay = compass.permissionState === 'prompt';
+
   return (
-    <div className="compass-root flex flex-col h-full bg-[#0e0e10] safe-top">
-      {/* Header */}
+    <div
+      className="compass-root safe-top"
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100dvh',
+        background: 'var(--bg)',
+        position: 'relative',
+        overflow: 'hidden',
+      }}
+    >
+      {/* ══ iOS tap-to-start overlay ══ */}
+      <AnimatePresence>
+        {showIOSOverlay && (
+          <IOSTapOverlay onTap={compass.requestPermission} t={t} />
+        )}
+      </AnimatePresence>
+
+      {/* ══ HEADER ══ */}
       <motion.header
-        initial={{ opacity: 0, y: -10 }}
+        initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="flex items-center justify-between px-5 pt-4 pb-3 flex-shrink-0"
+        transition={{ duration: 0.35 }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '14px 18px 10px',
+          flexShrink: 0,
+          borderBottom: '1px solid var(--border)',
+        }}
       >
-        <div>
-          <h1 className="text-[#f5f2eb] font-bold text-lg tracking-tight leading-none">
-            {t('appName')}
-          </h1>
-          <p className="text-[#4a6f50] text-[10px] uppercase tracking-[0.18em] mt-0.5">
-            {t('tagline')}
-          </p>
+        {/* Logo + brand */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {/* Logo placeholder — replace with <Image> when you have the asset */}
+          <div style={{
+            width: 34,
+            height: 34,
+            borderRadius: 9,
+            background: '#01473A',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: 18,
+            flexShrink: 0,
+          }}>
+            🧭
+          </div>
+          <div style={{ lineHeight: 1.1 }}>
+            <div style={{
+              fontSize: 12,
+              fontWeight: 700,
+              color: 'var(--text-hero)',
+              letterSpacing: '0.01em',
+            }}>
+              Compass By Agamana
+            </div>
+            <div style={{
+              fontSize: 10,
+              color: '#74C58F',
+              fontWeight: 500,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+            }}>
+              {t('tagline')}
+            </div>
+          </div>
         </div>
+
         <LanguageSwitcher current={lang} onChange={switchLanguage} />
       </motion.header>
 
-      {/* Divider */}
-      <div className="h-px bg-[#1e1e22] mx-5 flex-shrink-0" />
-
-      {/* Scrollable content */}
-      <div className="scroll-container flex-1">
-        {/* Compass */}
+      {/* ══ SCROLLABLE BODY ══ */}
+      <div
+        className="scroll-container"
+        style={{ flex: 1, overflowY: 'auto' }}
+      >
+        {/* ── Compass disc ── */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
+          initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="flex items-center justify-center pt-6 pb-4"
+          transition={{ duration: 0.45, delay: 0.05 }}
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            paddingTop: 28,
+            paddingBottom: 20,
+          }}
         >
           <Compass
             heading={compass.heading}
@@ -80,48 +139,68 @@ export default function Home() {
           />
         </motion.div>
 
-        {/* Direction reading */}
+        {/* ── Direction display (261° W) ── */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.2 }}
-          className="mx-5 mb-3 rounded-2xl bg-[#141416] border border-[#242428]"
+          transition={{ duration: 0.35, delay: 0.12 }}
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            paddingBottom: 24,
+          }}
         >
           <DirectionCard heading={compass.heading} t={t} />
         </motion.div>
 
-        {/* Calibration helper */}
-        <CalibrationHelper
-          visible={compass.isCalibrating}
-          message={t('compassSection.calibrate')}
-        />
+        {/* ── Calibration banner ── */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2 }}
+          style={{ paddingLeft: 16, paddingRight: 16 }}
+        >
+          <CalibrationHelper
+            visible={compass.isCalibrating}
+            message={t('compassSection.calibrate')}
+          />
+        </motion.div>
 
-        {/* GPS location */}
+        {/* ── Divider ── */}
+        <div style={{
+          height: 1,
+          background: 'var(--border)',
+          marginLeft: 16,
+          marginRight: 16,
+          marginBottom: 14,
+        }} />
+
+        {/* ── GPS Card ── */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.3 }}
+          transition={{ duration: 0.35, delay: 0.18 }}
+          style={{ paddingLeft: 16, paddingRight: 16, marginBottom: 12 }}
         >
           <LocationCard location={location} onFetch={location.fetchLocation} t={t} />
         </motion.div>
 
-        {/* Share button */}
+        {/* ── Share / PDF ── */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.4 }}
+          transition={{ duration: 0.35, delay: 0.22 }}
+          style={{ paddingLeft: 16, paddingRight: 16, paddingBottom: 24 }}
+          className="safe-bottom"
         >
           <ShareButton data={reportData} t={t} />
         </motion.div>
-
-        {/* Spacer for safe-bottom */}
-        <div className="h-4 safe-bottom" />
       </div>
 
-      {/* Hidden share card for html2canvas */}
+      {/* Hidden card for html2canvas capture */}
       <HiddenShareCard data={reportData} t={t} />
 
-      {/* Install prompt */}
+      {/* PWA install prompt */}
       {isInstallable && <InstallPrompt onInstall={promptInstall} t={t} />}
     </div>
   );
