@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #0e0e10;
+  --bg-secondary: #121214;
+  --bg-card: #141416;
+  --bg-elevated: #1a1a1e;
+  --border: #242428;
+  --accent: #4a6f50;
+  --accent-light: #a0bea5;
+  --text-primary: #f5f2eb;
+  --text-secondary: #d4d0c8;
+  --text-muted: #6b7b6e;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-mono {
+  font-family: 'DM Mono', 'Menlo', monospace;
+}
+
+/* Safe area insets for notched phones */
+.safe-top { padding-top: env(safe-area-inset-top, 0px); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* Smooth scrolling for the main scroll container */
+.scroll-container {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  height: 100%;
+  scroll-behavior: smooth;
+}
+
+/* Glassmorphism utility */
+.glass {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: rgba(18, 18, 20, 0.85);
+}
+
+/* Prevent text selection during compass interaction */
+.compass-root {
+  user-select: none;
+  -webkit-user-select: none;
+}

@@ -1,0 +1,58 @@
+{
+  "appName": "Agamana Compass",
+  "tagline": "Professional Site Navigation",
+  "compassSection": {
+    "enableButton": "Enable Compass",
+    "notAvailable": "Compass sensor not available",
+    "denied": "Compass permission denied",
+    "loading": "Initializing sensor…",
+    "calibrate": "Move your phone in a figure-8 motion to improve accuracy",
+    "heading": "Heading",
+    "facing": "Facing"
+  },
+  "directions": {
+    "N": "North",
+    "NE": "North-East",
+    "E": "East",
+    "SE": "South-East",
+    "S": "South",
+    "SW": "South-West",
+    "W": "West",
+    "NW": "North-West"
+  },
+  "location": {
+    "title": "GPS Location",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "accuracy": "Accuracy",
+    "meters": "m",
+    "timestamp": "Captured",
+    "loading": "Acquiring GPS…",
+    "denied": "Location access denied",
+    "unavailable": "GPS unavailable",
+    "retry": "Retry",
+    "openMaps": "Open in Maps",
+    "notCaptured": "Not captured"
+  },
+  "share": {
+    "button": "Share Report",
+    "generating": "Generating…",
+    "whatsapp": "Share on WhatsApp",
+    "download": "Download PDF",
+    "copy": "Copy Link",
+    "footer": "Generated using Agamana Compass"
+  },
+  "install": {
+    "prompt": "Install Agamana Compass",
+    "description": "Add to your home screen for quick access during site visits",
+    "install": "Install",
+    "later": "Maybe Later"
+  },
+  "errors": {
+    "sensorUnavailable": "Compass sensor not available on this device",
+    "permissionDenied": "Permission denied. Please enable in device settings.",
+    "gpsTimeout": "GPS signal timed out. Please retry.",
+    "unsupportedBrowser": "Your browser does not support all features. Please use Chrome or Safari.",
+    "reportFailed": "Failed to generate report. Please try again."
+  }
+}
