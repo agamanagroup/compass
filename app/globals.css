@@ -2,47 +2,84 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── Brand tokens ── */
+/* ─── Brand tokens ─── */
 :root {
-  --brand-primary:   #01473A;
-  --brand-secondary: #74C58F;
-
-  /* Light mode */
-  --bg:          #ffffff;
-  --bg-raised:   #f5f5f5;
-  --bg-card:     #efefef;
-  --border:      rgba(0,0,0,0.08);
-  --text-hero:   #0a0a0a;
-  --text-body:   #1a1a1a;
-  --text-muted:  #6b7b6e;
-  --ring-color:  rgba(0,0,0,0.85);
-  --tick-major:  rgba(0,0,0,0.8);
-  --tick-medium: rgba(0,0,0,0.35);
-  --tick-minor:  rgba(0,0,0,0.15);
-  --crosshair:   rgba(0,0,0,0.15);
-  --disc-bg:     rgba(240,240,240,0.95);
-  --card-bg:     rgba(255,255,255,0.7);
-  --overlay-bg:  rgba(255,255,255,0.92);
+  --brand:    #01473A;
+  --brand2:   #74C58F;
 }
 
+/* ─── LIGHT theme values ─── */
+:root,
+[data-theme="light"] {
+  --bg:          #f2f2f7;
+  --bg-raised:   #ffffff;
+  --bg-card:     #ffffff;
+  --border:      rgba(0,0,0,0.09);
+  --text-hero:   #0a0a0a;
+  --text-body:   #1a1a1a;
+  --text-muted:  #8e8e93;
+  --disc-bg:     rgba(248,248,252,0.97);
+  --tick-major:  rgba(0,0,0,0.82);
+  --tick-medium: rgba(0,0,0,0.32);
+  --tick-minor:  rgba(0,0,0,0.12);
+  --crosshair:   rgba(0,0,0,0.12);
+  --overlay-bg:  rgba(242,242,247,0.96);
+  --card-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+/* ─── DARK theme values ─── */
 @media (prefers-color-scheme: dark) {
   :root {
     --bg:          #000000;
-    --bg-raised:   #0e0e0e;
-    --bg-card:     #141414;
-    --border:      rgba(255,255,255,0.08);
+    --bg-raised:   #1c1c1e;
+    --bg-card:     #1c1c1e;
+    --border:      rgba(255,255,255,0.09);
     --text-hero:   #ffffff;
-    --text-body:   #e8e8e8;
-    --text-muted:  #6b7b6e;
-    --ring-color:  rgba(255,255,255,0.9);
+    --text-body:   #e5e5ea;
+    --text-muted:  #636366;
+    --disc-bg:     rgba(8,8,8,0.97);
     --tick-major:  rgba(255,255,255,0.85);
-    --tick-medium: rgba(255,255,255,0.3);
-    --tick-minor:  rgba(255,255,255,0.12);
-    --crosshair:   rgba(255,255,255,0.12);
-    --disc-bg:     rgba(10,10,10,0.95);
-    --card-bg:     rgba(20,20,20,0.7);
-    --overlay-bg:  rgba(0,0,0,0.92);
+    --tick-medium: rgba(255,255,255,0.30);
+    --tick-minor:  rgba(255,255,255,0.11);
+    --crosshair:   rgba(255,255,255,0.10);
+    --overlay-bg:  rgba(0,0,0,0.94);
+    --card-shadow: 0 1px 3px rgba(0,0,0,0.5);
   }
+}
+
+/* ─── Manual overrides (from data-theme attribute) ─── */
+[data-theme="dark"] {
+  --bg:          #000000;
+  --bg-raised:   #1c1c1e;
+  --bg-card:     #1c1c1e;
+  --border:      rgba(255,255,255,0.09);
+  --text-hero:   #ffffff;
+  --text-body:   #e5e5ea;
+  --text-muted:  #636366;
+  --disc-bg:     rgba(8,8,8,0.97);
+  --tick-major:  rgba(255,255,255,0.85);
+  --tick-medium: rgba(255,255,255,0.30);
+  --tick-minor:  rgba(255,255,255,0.11);
+  --crosshair:   rgba(255,255,255,0.10);
+  --overlay-bg:  rgba(0,0,0,0.94);
+  --card-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
+
+[data-theme="light"] {
+  --bg:          #f2f2f7;
+  --bg-raised:   #ffffff;
+  --bg-card:     #ffffff;
+  --border:      rgba(0,0,0,0.09);
+  --text-hero:   #0a0a0a;
+  --text-body:   #1a1a1a;
+  --text-muted:  #8e8e93;
+  --disc-bg:     rgba(248,248,252,0.97);
+  --tick-major:  rgba(0,0,0,0.82);
+  --tick-medium: rgba(0,0,0,0.32);
+  --tick-minor:  rgba(0,0,0,0.12);
+  --crosshair:   rgba(0,0,0,0.12);
+  --overlay-bg:  rgba(242,242,247,0.96);
+  --card-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
 
 * {
@@ -55,6 +92,7 @@ html, body {
   overflow: hidden;
   overscroll-behavior: none;
   background: var(--bg);
+  transition: background 0.25s ease;
 }
 
 body {
@@ -73,13 +111,12 @@ body {
   user-select: none;
   -webkit-user-select: none;
   background: var(--bg);
+  transition: background 0.25s ease;
 }
 
-/* Safe area */
 .safe-top    { padding-top:    env(safe-area-inset-top, 0px); }
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
 
-/* Smooth 60fps will-change hint */
 .compass-disc {
   will-change: transform;
   backface-visibility: hidden;

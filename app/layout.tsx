@@ -3,16 +3,16 @@ import './globals.css';
 import { ServiceWorkerRegister } from './sw-register';
 
 export const metadata: Metadata = {
-  title: 'Agamana Compass',
-  description: 'Professional site navigation compass for land visits',
+  title: 'Compass By Agamana',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Agamana Compass',
+    title: 'Compass By Agamana',
   },
   icons: {
     icon: [
+      { url: '/icons/icon-32.png',  sizes: '32x32',   type: 'image/png' },
       { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
       { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
     ],
@@ -30,21 +30,21 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: '#121214',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f2f2f7' },
+    { media: '(prefers-color-scheme: dark)',  color: '#000000' },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Mono:wght@400;500&display=swap"
-          rel="stylesheet"
-        />
+        <link rel="icon" href="/icons/icon-32.png" sizes="32x32" />
+        <link rel="icon" href="/icons/icon-192.png" sizes="192x192" />
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
       </head>
-      <body className="bg-[#0e0e10] antialiased">
+      <body style={{ margin: 0, padding: 0 }}>
         <ServiceWorkerRegister />
         {children}
       </body>
